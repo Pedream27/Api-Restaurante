@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: user-service
+
+  datasource:
+    # Cria um banco de dados em memória chamado 'userdb'
+    url: jdbc:h2:mem:userdb
+    driverClassName: org.h2.Driver
+    username: sa
+    password: 
+    
+  jpa:
+    # Cria e atualiza as tabelas automaticamente baseado nas suas classes @Entity
+    hibernate:
+      ddl-auto: update 
+    # Mostra os comandos SQL no console (ótimo para debugar)
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  h2:
+    console:
+      # Habilita a interface web do H2 para você ver suas tabelas
+      enabled: true
+      # Caminho para acessar no navegador
+      path: /h2-console
+
+server:
+  port: 8084 # Rodando na porta 8081 para não conflitar com outras APIs depois
+
+# CORRIGIDO: O springdoc fica na raiz (alinhado com 'spring' e 'server'), não dentro de server!
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
