@@ -1,5 +1,6 @@
 package br.com.pholiveira.restaurante.core.services
 
+import br.com.pholiveira.restaurante.core.kafka.RestauranteEventProducer
 import br.com.pholiveira.restaurante.core.models.ItemCardapio
 import br.com.pholiveira.restaurante.core.models.Restaurante
 import br.com.pholiveira.restaurante.core.repository.ItemCardapioRepository
@@ -9,11 +10,17 @@ import org.springframework.stereotype.Service
 @Service
 class RestauranteService(
     private val restauranteRepository: RestauranteRepository,
-    private val itemCardapioRepository: ItemCardapioRepository
+    private val itemCardapioRepository: ItemCardapioRepository,
+    private val eventProducer: RestauranteEventProducer // <-- Injetado aqui
 ) {
 
     fun criarRestaurante(restaurante: Restaurante): Restaurante {
-        return restauranteRepository.save(restaurante)
+        val novoRestaurante = restauranteRepository.save(restaurante)
+        
+        // Dispara o evento para o Kafka assincronamente
+        eventProducer.enviarEventoRestauranteCriado(novoRestaurante)
+        
+        return novoRestaurante
     }
 
     fun listarRestaurantesAbertos(): List<Restaurante> {

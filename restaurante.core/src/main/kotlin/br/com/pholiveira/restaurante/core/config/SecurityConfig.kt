@@ -21,6 +21,7 @@ class SecurityConfig {
                 auth
                     // Libera o H2 Console e o Swagger
                     .requestMatchers("/h2-console/**").permitAll()
+                    .requestMatchers("/**").permitAll()
                     .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
                     
                     // Rotas públicas do negócio (Ex: ver restaurantes abertos ou detalhes)
