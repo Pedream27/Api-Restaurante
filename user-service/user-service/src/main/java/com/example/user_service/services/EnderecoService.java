@@ -1,8 +1,8 @@
 package com.example.user_service.services;
 
 import com.example.user_service.domain.Endereco;
+import com.example.user_service.exception.RecursoNaoEncontradoException;
 import com.example.user_service.repository.EnderecoRepository;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,7 +26,7 @@ public class EnderecoService {
     @Transactional(readOnly = true)
     public Endereco buscarPorId(UUID id) {
         return enderecoRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Endereço não encontrado com o ID: " + id));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Endereço não encontrado com o ID: " + id));
     }
 
     @Transactional(readOnly = true)

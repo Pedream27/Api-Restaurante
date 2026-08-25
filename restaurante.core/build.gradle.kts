@@ -29,10 +29,8 @@ dependencies {
     runtimeOnly("com.h2database:h2")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.9")
     implementation("org.springframework.boot:spring-boot-starter-security")
-    implementation("io.jsonwebtoken:jjwt-api:0.12.5")
-    implementation("org.springframework.boot:spring-boot-starter-kafka") // <-- CORRIGIDO AQUI
-    runtimeOnly("io.jsonwebtoken:jjwt-impl:0.12.5")
-    runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.12.5")
+    implementation("com.auth0:java-jwt:4.4.0")
+    implementation("org.springframework.boot:spring-boot-starter-kafka")
     
     // Testes corrigidos para não quebrar o build
     testImplementation("org.springframework.boot:spring-boot-starter-test")

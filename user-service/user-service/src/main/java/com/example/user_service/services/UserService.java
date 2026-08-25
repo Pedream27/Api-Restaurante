@@ -1,8 +1,8 @@
 package com.example.user_service.services;
 
 import com.example.user_service.domain.User;
+import com.example.user_service.exception.RecursoNaoEncontradoException;
 import com.example.user_service.repository.UserRepository;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -37,13 +37,13 @@ public class UserService {
     @Transactional(readOnly = true)
     public User buscarPorId(UUID id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado com o ID: " + id));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado com o ID: " + id));
     }
 
     @Transactional(readOnly = true)
     public User buscarPorEmail(String email) {
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado com o e-mail: " + email));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado com o e-mail: " + email));
     }
 
     @Transactional(readOnly = true)

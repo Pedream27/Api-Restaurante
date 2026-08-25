@@ -11,6 +11,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -43,7 +45,8 @@ public class User implements UserDetails {
     @NotBlank(message = "A senha é obrigatória")
     @Size(min = 8, message = "A senha deve ter no mínimo 8 caracteres")
     @Column(nullable = false)
-    private String password; // A senha será recebida/armazenada aqui após o hash (BCrypt)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String password;
 
     @NotBlank(message = "O telefone é obrigatório")
     // Opcional: usar @Pattern(regexp = "\\d{10,11}") para forçar apenas números

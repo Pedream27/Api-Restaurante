@@ -1,5 +1,7 @@
 package br.com.pholiveira.restaurante.core.services
 
+import br.com.pholiveira.restaurante.core.exceptions.RecursoNaoEncontradoException
+import br.com.pholiveira.restaurante.core.kafka.RestauranteCriadoEvent
 import br.com.pholiveira.restaurante.core.kafka.RestauranteEventProducer
 import br.com.pholiveira.restaurante.core.models.ItemCardapio
 import br.com.pholiveira.restaurante.core.models.Restaurante
@@ -11,15 +13,22 @@ import org.springframework.stereotype.Service
 class RestauranteService(
     private val restauranteRepository: RestauranteRepository,
     private val itemCardapioRepository: ItemCardapioRepository,
-    private val eventProducer: RestauranteEventProducer // <-- Injetado aqui
+    private val eventProducer: RestauranteEventProducer
 ) {
 
     fun criarRestaurante(restaurante: Restaurante): Restaurante {
         val novoRestaurante = restauranteRepository.save(restaurante)
-        
-        // Dispara o evento para o Kafka assincronamente
-        eventProducer.enviarEventoRestauranteCriado(novoRestaurante)
-        
+        val id = novoRestaurante.id
+            ?: throw IllegalStateException("Restaurante persistido sem id")
+
+        eventProducer.enviarEventoRestauranteCriado(
+            RestauranteCriadoEvent(
+                id = id,
+                nome = novoRestaurante.nome,
+                cnpj = novoRestaurante.cnpj
+            )
+        )
+
         return novoRestaurante
     }
 
@@ -29,7 +38,7 @@ class RestauranteService(
 
     fun buscarPorId(id: Long): Restaurante {
         return restauranteRepository.findById(id)
-            .orElseThrow { RuntimeException("Restaurante não encontrado com o ID: $id") }
+            .orElseThrow { RecursoNaoEncontradoException("Restaurante não encontrado com o ID: $id") }
     }
 
     fun adicionarItemCardapio(restauranteId: Long, item: ItemCardapio): ItemCardapio {
@@ -40,8 +49,8 @@ class RestauranteService(
 
     fun editarItemCardapio(itemId: Long, atualizado: ItemCardapio): ItemCardapio {
         val itemExistente = itemCardapioRepository.findById(itemId)
-            .orElseThrow { RuntimeException("Item do cardápio não encontrado") }
-        
+            .orElseThrow { RecursoNaoEncontradoException("Item do cardápio não encontrado") }
+
         val itemModificado = itemExistente.copy(
             nomePrato = atualizado.nomePrato,
             descricao = atualizado.descricao,
@@ -52,7 +61,7 @@ class RestauranteService(
 
     fun removerItemCardapio(itemId: Long) {
         if (!itemCardapioRepository.existsById(itemId)) {
-            throw RuntimeException("Item não encontrado")
+            throw RecursoNaoEncontradoException("Item não encontrado")
         }
         itemCardapioRepository.deleteById(itemId)
     }

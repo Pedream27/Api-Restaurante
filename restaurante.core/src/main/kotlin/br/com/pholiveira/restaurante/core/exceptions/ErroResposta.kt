@@ -17,25 +17,23 @@ data class ErroResposta(
 @RestControllerAdvice
 class GlobalExceptionHandler {
 
-    // Trata erros de regras de negócio (ex: ID não encontrado) -> Retorna 404
-    @ExceptionHandler(RuntimeException::class)
-    fun handleRuntimeException(ex: RuntimeException): ResponseEntity<ErroResposta> {
+    @ExceptionHandler(RecursoNaoEncontradoException::class)
+    fun handleNotFound(ex: RecursoNaoEncontradoException): ResponseEntity<ErroResposta> {
         val erro = ErroResposta(
             status = HttpStatus.NOT_FOUND.value(),
-            error = "Recurso não encontrado ou erro na operação",
-            message = ex.message ?: "Erro desconhecido"
+            error = "Recurso não encontrado",
+            message = ex.message ?: "Recurso não encontrado"
         )
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(erro)
     }
 
-    // Trata erros de validação de campos (Bean Validation) -> Retorna 400
     @ExceptionHandler(MethodArgumentNotValidException::class)
     fun handleValidationExceptions(ex: MethodArgumentNotValidException): ResponseEntity<ErroResposta> {
         val erros = mutableMapOf<String, String>()
         ex.bindingResult.fieldErrors.forEach { error ->
             erros[error.field] = error.defaultMessage ?: "Campo inválido"
         }
-        
+
         val erro = ErroResposta(
             status = HttpStatus.BAD_REQUEST.value(),
             error = "Erro de Validação",
